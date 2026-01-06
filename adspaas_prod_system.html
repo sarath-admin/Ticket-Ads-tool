@@ -1,0 +1,1488 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ADSPAAS POLYMER SOLUTIONS - IT System</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- SheetJS for Excel Export -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.0/package/dist/xlsx.full.min.js"></script>
+    <!-- Chart.js for Visuals -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: '#2563eb',
+                        secondary: '#475569',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: #f0f2f5;
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .page {
+            display: none;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .sidebar-link.active {
+            background-color: #1e293b;
+            color: #60a5fa;
+            border-right: 3px solid #60a5fa;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a8a8a8;
+        }
+    </style>
+</head>
+
+<body class="text-gray-800 h-screen overflow-hidden flex flex-col">
+
+    <!-- ===================== LOGIN PAGE ===================== -->
+    <div id="login-page"
+        class="fixed inset-0 z-50 flex items-center justify-center bg-gray-900 bg-[url('https://images.unsplash.com/photo-1558494949-efc5e60dc549?q=80&w=2070&auto=format&fit=crop')] bg-cover bg-center">
+        <div class="absolute inset-0 bg-black/80 backdrop-blur-sm"></div>
+        <div
+            class="relative z-10 bg-white/10 backdrop-blur-lg border border-white/20 p-8 rounded-2xl shadow-2xl max-w-md w-full text-center">
+            <div class="w-20 h-20 bg-white rounded-xl mx-auto mb-6 flex items-center justify-center shadow-lg p-2">
+                <img src="ads_logo.png" class="w-full h-full object-contain" alt="ADSPAAS">
+            </div>
+            <h1 class="text-3xl font-bold text-white mb-2 tracking-wide">ADSPAAS SYSTEM</h1>
+            <p class="text-gray-400 mb-8 text-sm uppercase tracking-widest">Select Login Role</p>
+
+            <div class="space-y-4">
+                <button onclick="login('Admin')"
+                    class="w-full py-4 bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 text-white rounded-xl font-bold shadow-lg transform hover:scale-[1.02] transition duration-300 flex items-center justify-center group">
+                    <div class="bg-white/20 p-2 rounded-lg mr-4 group-hover:bg-white/30 transition"><i
+                            class="fas fa-user-shield text-xl"></i></div>
+                    <div>
+                        <span class="block text-left text-xs text-blue-100 uppercase tracking-wider">Access as</span>
+                        <span class="block text-lg">Administrator</span>
+                    </div>
+                </button>
+
+                <button onclick="login('User')"
+                    class="w-full py-4 bg-white/5 border border-white/10 hover:bg-white/10 text-white rounded-xl font-bold shadow-lg transform hover:scale-[1.02] transition duration-300 flex items-center justify-center group">
+                    <div class="bg-white/10 p-2 rounded-lg mr-4 group-hover:bg-white/20 transition"><i
+                            class="fas fa-user text-xl"></i></div>
+                    <div>
+                        <span class="block text-left text-xs text-gray-400 uppercase tracking-wider">Access as</span>
+                        <span class="block text-lg">Normal User</span>
+                    </div>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Login Modal -->
+    <div id="adminLoginModal"
+        class="hidden fixed inset-0 z-[60] flex items-center justify-center bg-black/90 backdrop-blur-md">
+        <div class="bg-gray-800 border border-gray-700 p-8 rounded-2xl shadow-2xl max-w-sm w-full text-center">
+            <h3 class="text-xl font-bold text-white mb-4">Admin Authentication</h3>
+            <div class="mb-4 text-left">
+                <label class="text-xs text-gray-400 uppercase tracking-wider block mb-2">Password</label>
+                <input type="password" id="adminPasswordInput"
+                    class="w-full bg-gray-900 border border-gray-600 text-white rounded-lg p-3 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none transition"
+                    placeholder="Enter password">
+            </div>
+            <div class="flex space-x-3">
+                <button onclick="document.getElementById('adminLoginModal').classList.add('hidden')"
+                    class="flex-1 py-3 bg-gray-700 text-gray-300 rounded-xl font-bold hover:bg-gray-600 transition">Cancel</button>
+                <button onclick="submitAdminLogin()"
+                    class="flex-1 py-3 bg-blue-600 text-white rounded-xl font-bold hover:bg-blue-500 shadow-lg shadow-blue-600/20 transition">Login</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Login Modal -->
+    <div id="userLoginModal"
+        class="hidden fixed inset-0 z-[60] flex items-center justify-center bg-black/90 backdrop-blur-md">
+        <div class="bg-gray-800 border border-gray-700 p-8 rounded-2xl shadow-2xl max-w-sm w-full text-center">
+            <h3 class="text-xl font-bold text-white mb-4">User Details</h3>
+            <div class="space-y-4 text-left mb-6">
+                <div>
+                    <label class="text-xs text-gray-400 uppercase tracking-wider block mb-2">Your Name</label>
+                    <input type="text" id="userNameInput"
+                        class="w-full bg-gray-900 border border-gray-600 text-white rounded-lg p-3 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none transition"
+                        placeholder="e.g. John Doe">
+                </div>
+                <div>
+                    <label class="text-xs text-gray-400 uppercase tracking-wider block mb-2">Your Department</label>
+                    <input type="text" id="userDeptInput"
+                        class="w-full bg-gray-900 border border-gray-600 text-white rounded-lg p-3 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none transition"
+                        placeholder="e.g. Sales, HR, Logistics">
+                </div>
+            </div>
+            <div class="flex space-x-3">
+                <button onclick="document.getElementById('userLoginModal').classList.add('hidden')"
+                    class="flex-1 py-3 bg-gray-700 text-gray-300 rounded-xl font-bold hover:bg-gray-600 transition">Cancel</button>
+                <button onclick="submitUserLogin()"
+                    class="flex-1 py-3 bg-green-600 text-white rounded-xl font-bold hover:bg-green-500 shadow-lg shadow-green-600/20 transition">Enter
+                    System</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== MAIN LAYOUT ===================== -->
+    <div id="app-layout" class="hidden h-full flex overflow-hidden relative">
+        <!-- New Premium Background for Dashboard -->
+        <div class="absolute inset-0 z-0">
+            <!-- IT / Server Room Background -->
+            <img src="https://images.unsplash.com/photo-1558494949-efc5e60dc549?q=80&w=2070&auto=format&fit=crop"
+                class="w-full h-full object-cover opacity-20" alt="Server Room Background">
+            <div class="absolute inset-0 bg-gradient-to-br from-blue-900/90 via-gray-900/90 to-black/95"></div>
+        </div>
+
+        <!-- Sidebar -->
+        <aside
+            class="w-72 bg-white/5 backdrop-blur-md border-r border-white/10 text-white flex-shrink-0 flex flex-col transition-all duration-300 z-10"
+            id="sidebar">
+            <div class="p-8 flex items-center justify-center border-b border-white/10">
+                <div class="text-center">
+                    <div
+                        class="w-24 h-24 bg-white rounded-xl mx-auto mb-4 flex items-center justify-center shadow-lg p-2">
+                        <img src="ads_logo.png" class="w-full h-full object-contain" alt="ADSPAAS">
+                    </div>
+                    <h2 class="text-white text-2xl font-bold tracking-wider font-sans">ADSPAAS</h2>
+                    <span class="text-[10px] text-blue-300 uppercase tracking-[0.2em]">Polymer Solutions</span>
+                </div>
+            </div>
+
+            <div class="p-6 flex-1 overflow-y-auto">
+                <p class="px-4 text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-4">Navigation</p>
+                <nav class="space-y-2">
+                    <a href="#" onclick="showPage('dashboard')" id="nav-dashboard"
+                        class="sidebar-link active flex items-center px-4 py-3.5 text-sm font-medium rounded-xl hover:bg-white/10 hover:text-white transition group border border-transparent">
+                        <i
+                            class="fas fa-chart-pie w-6 text-center mr-4 text-blue-400 group-hover:text-white transition"></i>
+                        Dashboard
+                    </a>
+                    <a href="#" onclick="showPage('tickets')" id="nav-tickets"
+                        class="sidebar-link flex items-center px-4 py-3.5 text-sm font-medium rounded-xl hover:bg-white/10 hover:text-white transition group border border-transparent">
+                        <i
+                            class="fas fa-ticket-alt w-6 text-center mr-4 text-purple-400 group-hover:text-white transition"></i>
+                        Tickets
+                    </a>
+                    <a href="#" onclick="showPage('stock')" id="nav-stock"
+                        class="sidebar-link flex items-center px-4 py-3.5 text-sm font-medium rounded-xl hover:bg-white/10 hover:text-white transition group border border-transparent">
+                        <i
+                            class="fas fa-cubes w-6 text-center mr-4 text-orange-400 group-hover:text-white transition"></i>
+                        Stock Maintenance
+                    </a>
+                    <a href="#" onclick="showPage('reports')" id="nav-reports"
+                        class="sidebar-link flex items-center px-4 py-3.5 text-sm font-medium rounded-xl hover:bg-white/10 hover:text-white transition group border border-transparent">
+                        <i
+                            class="fas fa-file-invoice-dollar w-6 text-center mr-4 text-green-400 group-hover:text-white transition"></i>
+                        Reports & Analytics
+                    </a>
+                </nav>
+            </div>
+
+            <div class="mt-auto p-6 border-t border-white/10 bg-black/20">
+                <div class="flex items-center">
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-blue-500 to-purple-600 flex items-center justify-center text-white font-bold text-sm shadow-md"
+                        id="user-avatar">
+                        A
+                    </div>
+                    <div class="ml-3 overflow-hidden">
+                        <p class="text-sm font-bold text-white truncate" id="user-display-name">Admin User</p>
+                        <p class="text-xs text-gray-400 uppercase tracking-wider" id="user-department">IT Dept</p>
+                    </div>
+                    <button onclick="logout()" class="ml-auto text-gray-400 hover:text-white" title="Logout">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 overflow-y-auto relative z-10 scroll-smooth">
+            <!-- Header for Mobile -->
+            <div
+                class="md:hidden bg-gray-900 border-b border-gray-800 p-4 flex justify-between items-center sticky top-0 z-20">
+                <span class="font-bold text-white tracking-widest">ADSPAAS</span>
+                <button
+                    onclick="document.getElementById('sidebar').classList.toggle('-translate-x-full'); document.getElementById('sidebar').classList.toggle('absolute'); document.getElementById('sidebar').classList.toggle('z-50'); document.getElementById('sidebar').classList.toggle('h-full');"
+                    class="text-gray-400 hover:text-white">
+                    <i class="fas fa-bars text-xl"></i>
+                </button>
+            </div>
+
+            <div class="p-8 max-w-7xl mx-auto">
+
+
+                <!-- DASHBOARD PAGE -->
+                <div id="dashboard-page" class="page active">
+                    <header class="mb-10 flex justify-between items-end">
+                        <div>
+                            <span
+                                class="text-blue-400 font-semibold tracking-wider text-xs uppercase mb-1 block">Overview</span>
+                            <h1 class="text-4xl font-bold text-white">Dashboard</h1>
+                        </div>
+                        <div class="text-right hidden sm:block">
+                            <p class="text-gray-400 text-sm" id="current-date">Monday, Jan 05, 2026</p>
+                        </div>
+                    </header>
+
+                    <!-- Stats Cards -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+                        <div onclick="showPage('tickets')"
+                            class="cursor-pointer group relative overflow-hidden rounded-2xl bg-white/5 backdrop-blur-sm border border-white/10 p-6 hover:bg-white/10 transition duration-300">
+                            <div class="flex justify-between items-start z-10 relative">
+                                <div>
+                                    <p class="text-xs font-bold text-gray-400 uppercase tracking-widest">Total Tickets
+                                    </p>
+                                    <h3 class="text-4xl font-bold text-white mt-3" id="stat-total">0</h3>
+                                </div>
+                                <div
+                                    class="p-3 bg-blue-500/20 text-blue-400 rounded-xl group-hover:scale-110 transition">
+                                    <i class="fas fa-ticket-alt text-xl"></i>
+                                </div>
+                            </div>
+                            <div
+                                class="absolute -bottom-4 -right-4 w-24 h-24 bg-blue-500/10 rounded-full blur-2xl group-hover:bg-blue-500/20 transition">
+                            </div>
+                        </div>
+
+                        <div onclick="showPage('tickets')"
+                            class="cursor-pointer group relative overflow-hidden rounded-2xl bg-white/5 backdrop-blur-sm border border-white/10 p-6 hover:bg-white/10 transition duration-300">
+                            <div class="flex justify-between items-start z-10 relative">
+                                <div>
+                                    <p class="text-xs font-bold text-gray-400 uppercase tracking-widest">Open</p>
+                                    <h3 class="text-4xl font-bold text-yellow-400 mt-3" id="stat-open">0</h3>
+                                </div>
+                                <div
+                                    class="p-3 bg-yellow-500/20 text-yellow-400 rounded-xl group-hover:scale-110 transition">
+                                    <i class="fas fa-clock text-xl"></i>
+                                </div>
+                            </div>
+                            <div
+                                class="absolute -bottom-4 -right-4 w-24 h-24 bg-yellow-500/10 rounded-full blur-2xl group-hover:bg-yellow-500/20 transition">
+                            </div>
+                        </div>
+
+                        <div onclick="showPage('tickets')"
+                            class="cursor-pointer group relative overflow-hidden rounded-2xl bg-white/5 backdrop-blur-sm border border-white/10 p-6 hover:bg-white/10 transition duration-300">
+                            <div class="flex justify-between items-start z-10 relative">
+                                <div>
+                                    <p class="text-xs font-bold text-gray-400 uppercase tracking-widest">Resolved</p>
+                                    <h3 class="text-4xl font-bold text-purple-400 mt-3" id="stat-resolved">0</h3>
+                                </div>
+                                <div
+                                    class="p-3 bg-purple-500/20 text-purple-400 rounded-xl group-hover:scale-110 transition">
+                                    <i class="fas fa-check-circle text-xl"></i>
+                                </div>
+                            </div>
+                            <div
+                                class="absolute -bottom-4 -right-4 w-24 h-24 bg-purple-500/10 rounded-full blur-2xl group-hover:bg-purple-500/20 transition">
+                            </div>
+                        </div>
+
+                        <div onclick="showPage('tickets')"
+                            class="cursor-pointer group relative overflow-hidden rounded-2xl bg-white/5 backdrop-blur-sm border border-white/10 p-6 hover:bg-white/10 transition duration-300">
+                            <div class="flex justify-between items-start z-10 relative">
+                                <div>
+                                    <p class="text-xs font-bold text-gray-400 uppercase tracking-widest">Closed</p>
+                                    <h3 class="text-4xl font-bold text-green-400 mt-3" id="stat-closed">0</h3>
+                                </div>
+                                <div
+                                    class="p-3 bg-green-500/20 text-green-400 rounded-xl group-hover:scale-110 transition">
+                                    <i class="fas fa-archive text-xl"></i>
+                                </div>
+                            </div>
+                            <div
+                                class="absolute -bottom-4 -right-4 w-24 h-24 bg-green-500/10 rounded-full blur-2xl group-hover:bg-green-500/20 transition">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Visual Analytics Section -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-10">
+                        <!-- Department Breakdown Chart -->
+                        <div
+                            class="lg:col-span-2 bg-white/5 backdrop-blur-md rounded-2xl border border-white/10 p-6 shadow-xl">
+                            <h3 class="text-lg font-bold text-white mb-4 flex items-center">
+                                <i class="fas fa-chart-bar text-blue-400 mr-2"></i> Department Ticket Analysis
+                            </h3>
+                            <div class="relative h-64 w-full">
+                                <canvas id="deptChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Status Distribution -->
+                        <div class="bg-white/5 backdrop-blur-md rounded-2xl border border-white/10 p-6 shadow-xl">
+                            <h3 class="text-lg font-bold text-white mb-4 flex items-center">
+                                <i class="fas fa-chart-pie text-purple-400 mr-2"></i> Ticket Status
+                            </h3>
+                            <div class="relative h-64 w-full flex items-center justify-center">
+                                <canvas id="statusChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                        <div class="bg-white/5 backdrop-blur-md rounded-2xl border border-white/10 p-8 shadow-xl">
+                            <h3 class="text-xl font-bold text-white mb-6 flex items-center">
+                                <i class="fas fa-bolt text-yellow-400 mr-3"></i> Quick Actions
+                            </h3>
+                            <div class="grid grid-cols-2 gap-5">
+                                <!-- Create Ticket -->
+                                <button onclick="openModal('ticketModal')"
+                                    class="p-5 bg-gradient-to-br from-blue-600/20 to-blue-400/10 border border-blue-500/30 rounded-xl hover:bg-blue-600/30 transition flex flex-col items-center justify-center text-blue-300 group">
+                                    <i class="fas fa-plus-circle text-3xl mb-3 group-hover:text-white transition"></i>
+                                    <span class="font-medium group-hover:text-white transition">New Ticket</span>
+                                </button>
+
+                                <!-- View Tickets -->
+                                <button onclick="showPage('tickets')"
+                                    class="p-5 bg-gradient-to-br from-purple-600/20 to-purple-400/10 border border-purple-500/30 rounded-xl hover:bg-purple-600/30 transition flex flex-col items-center justify-center text-purple-300 group">
+                                    <i class="fas fa-list-ul text-3xl mb-3 group-hover:text-white transition"></i>
+                                    <span class="font-medium group-hover:text-white transition">All Tickets</span>
+                                </button>
+
+                                <!-- Stock -->
+                                <button onclick="showPage('stock')"
+                                    class="p-5 bg-gradient-to-br from-orange-600/20 to-orange-400/10 border border-orange-500/30 rounded-xl hover:bg-orange-600/30 transition flex flex-col items-center justify-center text-orange-300 group">
+                                    <i class="fas fa-boxes text-3xl mb-3 group-hover:text-white transition"></i>
+                                    <span class="font-medium group-hover:text-white transition">Inventory</span>
+                                </button>
+
+                                <!-- Reports -->
+                                <button onclick="showPage('reports')"
+                                    class="p-5 bg-gradient-to-br from-green-600/20 to-green-400/10 border border-green-500/30 rounded-xl hover:bg-green-600/30 transition flex flex-col items-center justify-center text-green-300 group">
+                                    <i class="fas fa-file-excel text-3xl mb-3 group-hover:text-white transition"></i>
+                                    <span class="font-medium group-hover:text-white transition">Analytics</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div
+                            class="bg-white/5 backdrop-blur-md rounded-2xl border border-white/10 p-8 shadow-xl flex flex-col justify-center items-center text-center relative overflow-hidden">
+                            <div class="absolute inset-0 bg-gradient-to-b from-transparent to-black/40"></div>
+                            <div class="relative z-10 w-full">
+                                <div
+                                    class="w-20 h-20 bg-green-500/20 rounded-full flex items-center justify-center text-green-400 mb-6 mx-auto animate-pulse">
+                                    <i class="fas fa-server text-4xl"></i>
+                                </div>
+                                <h3 class="text-2xl font-bold text-white tracking-wide">System Operational</h3>
+                                <p class="text-gray-400 mt-2 text-sm">All services are running at peak performance.</p>
+
+                                <div
+                                    class="mt-8 flex justify-between items-center px-4 py-3 bg-black/40 rounded-lg border border-white/5">
+                                    <span class="text-xs text-gray-500 uppercase font-bold">Uptime</span>
+                                    <span class="text-green-400 font-mono font-bold">99.9%</span>
+                                </div>
+                                <div
+                                    class="mt-3 flex justify-between items-center px-4 py-3 bg-black/40 rounded-lg border border-white/5">
+                                    <span class="text-xs text-gray-500 uppercase font-bold">Version</span>
+                                    <span class="text-blue-400 font-mono font-bold">2.0.0 Pro</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TICKETS PAGE (Keep white card style for readability but with nicer headers) -->
+                <div id="tickets-page" class="page">
+                    <header class="mb-8 flex justify-between items-center">
+                        <div>
+                            <span
+                                class="text-purple-400 font-semibold tracking-wider text-xs uppercase mb-1 block">Helpdesk</span>
+                            <h1 class="text-3xl font-bold text-white">Ticket Management</h1>
+                        </div>
+                        <button onclick="openTicketModal()"
+                            class="px-5 py-2.5 bg-blue-600 text-white rounded-xl hover:bg-blue-500 shadow-lg shadow-blue-600/40 transition flex items-center font-medium">
+                            <i class="fas fa-plus mr-2"></i> Raise Ticket
+                        </button>
+                    </header>
+
+                    <!-- Ticket Stats Bar -->
+                    <div class="grid grid-cols-4 gap-4 mb-6 text-center">
+                        <div class="bg-white/10 border border-white/10 p-4 rounded-xl backdrop-blur-sm">
+                            <span class="block text-gray-400 text-xs uppercase tracking-widest font-bold">Total</span>
+                            <span class="text-2xl font-bold text-white" id="bar-total">0</span>
+                        </div>
+                        <div class="bg-yellow-500/10 border border-yellow-500/20 p-4 rounded-xl backdrop-blur-sm">
+                            <span class="block text-yellow-400 text-xs uppercase tracking-widest font-bold">Open</span>
+                            <span class="text-2xl font-bold text-yellow-400" id="bar-open">0</span>
+                        </div>
+                        <div class="bg-purple-500/10 border border-purple-500/20 p-4 rounded-xl backdrop-blur-sm">
+                            <span
+                                class="block text-purple-400 text-xs uppercase tracking-widest font-bold">Resolved</span>
+                            <span class="text-2xl font-bold text-purple-400" id="bar-resolved">0</span>
+                        </div>
+                        <div class="bg-green-500/10 border border-green-500/20 p-4 rounded-xl backdrop-blur-sm">
+                            <span class="block text-green-400 text-xs uppercase tracking-widest font-bold">Closed</span>
+                            <span class="text-2xl font-bold text-green-400" id="bar-closed">0</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl shadow-xl overflow-hidden border border-gray-100">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead class="bg-gray-100 border-b border-gray-200">
+                                    <tr>
+                                        <th class="p-5 text-xs font-bold text-gray-500 uppercase tracking-widest">Status
+                                        </th>
+                                        <th class="p-5 text-xs font-bold text-gray-500 uppercase tracking-widest">Issue
+                                            Details</th>
+                                        <th class="p-5 text-xs font-bold text-gray-500 uppercase tracking-widest">Raised
+                                            By</th>
+                                        <th class="p-5 text-xs font-bold text-gray-500 uppercase tracking-widest">Date
+                                        </th>
+                                        <th class="p-5 text-xs font-bold text-gray-500 uppercase tracking-widest">
+                                            Priority</th>
+                                        <th class="p-5 text-xs font-bold text-gray-500 uppercase tracking-widest">
+                                            Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tickets-list" class="divide-y divide-gray-100 bg-white">
+                                    <!-- Tickets will be injected here -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <div id="no-tickets" class="hidden p-12 text-center text-gray-500">
+                            <i class="fas fa-clipboard-check text-4xl text-gray-300 mb-4"></i>
+                            <h3 class="text-lg font-medium text-gray-900">All Clear!</h3>
+                            <p>No tickets found in this category.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- STOCK PAGE -->
+                <div id="stock-page" class="page">
+                    <header class="mb-8 flex justify-between items-center">
+                        <div>
+                            <span
+                                class="text-orange-400 font-semibold tracking-wider text-xs uppercase mb-1 block">Assets</span>
+                            <h1 class="text-3xl font-bold text-white">Stock Maintenance</h1>
+                        </div>
+                        <button onclick="openModal('stockModal')"
+                            class="px-5 py-2.5 bg-blue-600 text-white rounded-xl hover:bg-blue-500 shadow-lg shadow-blue-600/40 transition flex items-center font-medium">
+                            <i class="fas fa-plus mr-2"></i> Add Item
+                        </button>
+                    </header>
+
+                    <div id="stock-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <!-- Stock items injected here -->
+                    </div>
+                </div>
+
+                <!-- REPORTS PAGE -->
+                <div id="reports-page" class="page">
+                    <header class="mb-8">
+                        <span class="text-green-400 font-semibold tracking-wider text-xs uppercase mb-1 block">Data &
+                            Export</span>
+                        <h1 class="text-3xl font-bold text-white">System Reports</h1>
+                    </header>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div
+                            class="bg-white p-8 rounded-2xl shadow-xl border border-gray-100 relative overflow-hidden group">
+                            <div
+                                class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition transform group-hover:scale-125">
+                                <i class="fas fa-file-excel text-9xl text-green-600"></i>
+                            </div>
+
+                            <div
+                                class="w-14 h-14 bg-green-100 rounded-xl flex items-center justify-center text-green-600 mb-6 shadow-sm">
+                                <i class="fas fa-table text-2xl"></i>
+                            </div>
+                            <h3 class="text-2xl font-bold text-gray-900 mb-2">Ticket Report</h3>
+                            <p class="text-gray-500 mb-8 text-sm leading-relaxed">Generate detailed logs of IT support
+                                tickets. Filter by date range and type to get precision insights.</p>
+
+                            <!-- Filters -->
+                            <div class="bg-gray-50 p-4 rounded-xl border border-gray-200 mb-6">
+                                <div class="mb-4 space-y-2">
+                                    <label
+                                        class="block text-xs font-bold text-gray-500 uppercase tracking-widest">Report
+                                        Type</label>
+                                    <select id="report-type"
+                                        class="w-full p-2.5 border border-gray-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-green-500 outline-none shadow-sm">
+                                        <option value="daily">Daily (Hourly View)</option>
+                                        <option value="monthly">Monthly Overview</option>
+                                        <option value="yearly">Yearly Summary</option>
+                                    </select>
+                                </div>
+                                <div class="grid grid-cols-2 gap-3 space-y-0">
+                                    <div class="space-y-2">
+                                        <label
+                                            class="block text-xs font-bold text-gray-500 uppercase tracking-widest">Start
+                                            Date</label>
+                                        <input type="date" id="report-start-date"
+                                            class="w-full p-2.5 border border-gray-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-green-500 outline-none shadow-sm">
+                                    </div>
+                                    <div class="space-y-2">
+                                        <label
+                                            class="block text-xs font-bold text-gray-500 uppercase tracking-widest">End
+                                            Date</label>
+                                        <input type="date" id="report-end-date"
+                                            class="w-full p-2.5 border border-gray-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-green-500 outline-none shadow-sm">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="space-y-3 relative z-10">
+                                <button onclick="exportToExcel('tickets')"
+                                    class="w-full py-3 px-4 bg-green-600 text-white rounded-xl hover:bg-green-700 transition flex items-center justify-center font-bold shadow-lg shadow-green-600/30">
+                                    <i class="fas fa-file-excel mr-2"></i> Download Excel
+                                </button>
+                                <button onclick="window.location.href='#dashboard-page'; showPage('dashboard');"
+                                    class="w-full py-3 px-4 bg-white border border-gray-300 text-gray-700 rounded-xl hover:bg-gray-50 transition flex items-center justify-center font-bold">
+                                    <i class="fas fa-chart-line mr-2 text-blue-500"></i> View Dashboard Visuals
+                                </button>
+                            </div>
+                        </div>
+
+                        <div
+                            class="bg-white p-8 rounded-2xl shadow-xl border border-gray-100 relative overflow-hidden group">
+                            <div
+                                class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition transform group-hover:scale-125">
+                                <i class="fas fa-boxes text-9xl text-blue-600"></i>
+                            </div>
+
+                            <div
+                                class="w-14 h-14 bg-blue-100 rounded-xl flex items-center justify-center text-blue-600 mb-6 shadow-sm">
+                                <i class="fas fa-cubes text-2xl"></i>
+                            </div>
+                            <h3 class="text-2xl font-bold text-gray-900 mb-2">Inventory Report</h3>
+                            <p class="text-gray-500 mb-8 text-sm leading-relaxed">Export complete asset list including
+                                hardware specifications, quantity on hand, and value estimations.</p>
+
+                            <div
+                                class="bg-gray-50 p-4 rounded-xl border border-gray-200 mb-6 flex items-center justify-center h-32">
+                                <span class="text-gray-400 text-xs italic">No filters available for stock</span>
+                            </div>
+
+                            <button onclick="exportToExcel('stock')"
+                                class="w-full py-3 px-4 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition flex items-center justify-center font-bold shadow-lg shadow-blue-600/30 relative z-10">
+                                <i class="fas fa-download mr-2"></i> Download Inventory
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Visual Analytics In Reports -->
+                    <div class="mt-8 bg-white/5 backdrop-blur-md rounded-2xl border border-white/10 p-6 shadow-xl">
+                        <h3 class="text-xl font-bold text-white mb-6 flex items-center">
+                            <i class="fas fa-chart-pie text-purple-400 mr-3"></i> Ticket Analytics
+                        </h3>
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                            <div class="h-64 relative"><canvas id="reportDeptChart"></canvas></div>
+                            <div class="h-64 relative flex justify-center"><canvas id="reportStatusChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-8 text-center text-gray-400 text-sm">
+                        <p>Note: Data is generated based on current browser session storage.</p>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Footer -->
+            <footer class="mt-auto py-6 text-center text-gray-500 text-sm border-t border-gray-200 bg-white">
+                <p>&copy; 2026 ADSPAAS POLYMER SOLUTIONS LIMITED. All Rights Reserved.</p>
+                <a href="#" class="text-blue-500 hover:text-blue-600 mt-1 inline-block">Skinfotech Solution</a> |
+                Developer: <span class="font-medium text-gray-700">Sarathkumar.k</span>
+            </footer>
+        </main>
+    </div>
+
+    <!-- ===================== MODALS ===================== -->
+
+    <!-- New Ticket Modal -->
+    <div id="ticketModal"
+        class="fixed inset-0 bg-gray-900/50 backdrop-blur-sm hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl shadow-2xl max-w-lg w-full p-6 m-auto transform transition-all">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-bold text-gray-800">Raise New Ticket</h3>
+                <button onclick="closeModal('ticketModal')" class="text-gray-400 hover:text-gray-600"><i
+                        class="fas fa-times text-xl"></i></button>
+            </div>
+            <form onsubmit="saveTicket(event)" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Issue Title</label>
+                    <input type="text" name="title" required
+                        class="mt-1 w-full p-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
+                        placeholder="Briefly describe the issue">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Raiser Name</label>
+                    <input type="text" name="raiserName" required
+                        class="mt-1 w-full p-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
+                        placeholder="Who is facing the issue?">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Department</label>
+                    <input type="text" name="department" required
+                        class="mt-1 w-full p-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
+                        placeholder="e.g. IT, HR, Sales">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Priority</label>
+                    <div class="relative">
+                        <select name="priority"
+                            class="mt-1 w-full p-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 appearance-none bg-white">
+                            <option value="Low">Low</option>
+                            <option value="Medium">Medium</option>
+                            <option value="High">High</option>
+                            <option value="Critical" class="text-red-600 font-bold">Critical</option>
+                        </select>
+                        <div
+                            class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
+                            <i class="fas fa-chevron-down text-xs"></i>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Description</label>
+                    <textarea name="description" rows="3" required
+                        class="mt-1 w-full p-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
+                        placeholder="Provide more details..."></textarea>
+                </div>
+                <div class="pt-4 flex justify-end space-x-3">
+                    <button type="button" onclick="closeModal('ticketModal')"
+                        class="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200">Cancel</button>
+                    <button type="submit"
+                        class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 shadow">Submit
+                        Ticket</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- View Ticket Modal -->
+    <div id="viewTicketModal"
+        class="fixed inset-0 bg-gray-900/50 backdrop-blur-sm hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl shadow-2xl max-w-lg w-full p-6 m-auto">
+            <div class="flex justify-between items-center mb-6 border-b border-gray-100 pb-4">
+                <h3 class="text-xl font-bold text-gray-800">Ticket Details</h3>
+                <button onclick="closeModal('viewTicketModal')" class="text-gray-400 hover:text-gray-600"><i
+                        class="fas fa-times text-xl"></i></button>
+            </div>
+            <div class="space-y-4" id="viewTicketContent">
+                <!-- Content Injected via JS -->
+            </div>
+            <div class="pt-6 flex justify-between">
+                <button id="modalDeleteBtn"
+                    class="px-5 py-2.5 bg-red-50 text-red-600 rounded-xl hover:bg-red-100 font-medium hidden"
+                    onclick=""><i class="fas fa-trash mr-2"></i> Delete Ticket</button>
+                <button onclick="closeModal('viewTicketModal')"
+                    class="px-5 py-2.5 bg-gray-100 text-gray-700 rounded-xl hover:bg-gray-200 font-medium">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Stock Modal -->
+    <div id="stockModal"
+        class="fixed inset-0 bg-gray-900/50 backdrop-blur-sm hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl shadow-2xl max-w-md w-full p-6 m-auto">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-bold text-gray-800">Add Stock Item</h3>
+                <button onclick="closeModal('stockModal')" class="text-gray-400 hover:text-gray-600"><i
+                        class="fas fa-times text-xl"></i></button>
+            </div>
+            <form onsubmit="saveStock(event)" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Item Name</label>
+                    <input type="text" name="name" required class="mt-1 w-full p-2 border border-gray-300 rounded-md"
+                        placeholder="e.g. Dell Monitor">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Company / Vendor Name</label>
+                    <input type="text" name="vendor" required class="mt-1 w-full p-2 border border-gray-300 rounded-md"
+                        placeholder="e.g. Dell Inc. / Local Supplier">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Quantity</label>
+                    <input type="number" name="quantity" required min="0"
+                        class="mt-1 w-full p-2 border border-gray-300 rounded-md" placeholder="0">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Purchase Date</label>
+                    <input type="date" name="purchaseDate" required
+                        class="mt-1 w-full p-2 border border-gray-300 rounded-md">
+                </div>
+                <div class="pt-4 flex justify-end space-x-3">
+                    <button type="button" onclick="closeModal('stockModal')"
+                        class="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200">Cancel</button>
+                    <button type="submit"
+                        class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 shadow">Add to
+                        Inventory</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================== JAVASCRIPT LOGIC ===================== -->
+    <script>
+        // State Management
+        let currentUser = null;
+        let tickets = []; // Empty as per request
+        let stock = []; // Started Empty as per request
+
+        // --- Auth Functions ---
+        // --- Auth Functions ---
+        // Auto-initialize CHECK
+        window.onload = function () {
+            // Load Data from LocalStorage
+            const savedTickets = localStorage.getItem('adspaas_tickets');
+            if (savedTickets) {
+                try {
+                    tickets = JSON.parse(savedTickets);
+                } catch (e) { console.error("Error loading tickets", e); }
+            }
+
+            const savedStock = localStorage.getItem('adspaas_stock');
+            if (savedStock) {
+                try {
+                    stock = JSON.parse(savedStock);
+                } catch (e) { console.error("Error loading stock", e); }
+            }
+
+            try {
+                // Check if user is already logged in (Mock Persistence)
+                const savedUser = localStorage.getItem('adspaas_user');
+                console.log("Checking login state...", savedUser);
+
+                if (savedUser) {
+                    const userObj = JSON.parse(savedUser);
+                    if (userObj && userObj.role) {
+                        currentUser = userObj; // RESTORE FULL OBJECT
+                        login(userObj.role, true);
+                    } else {
+                        throw new Error("Invalid user data");
+                    }
+                } else {
+                    // Show Login Page explicitly
+                    document.getElementById('login-page').classList.remove('hidden');
+                    document.getElementById('app-layout').classList.add('hidden');
+                }
+            } catch (e) {
+                console.error("Login Error:", e);
+                localStorage.removeItem('adspaas_user');
+                document.getElementById('login-page').classList.remove('hidden');
+                document.getElementById('app-layout').classList.add('hidden');
+            }
+        };
+
+        function login(role, fromStorage = false) {
+            try {
+                // If initializing from storage, skip UI prompts
+                if (fromStorage) {
+                    // finalization handles session loading implicitly
+                    finalizeLogin(role);
+                    return;
+                }
+
+                // If UI Interaction
+                if (role === 'Admin') {
+                    // Show Admin Modal
+                    document.getElementById('adminLoginModal').classList.remove('hidden');
+                    document.getElementById('adminPasswordInput').value = '';
+                    document.getElementById('adminPasswordInput').focus();
+                } else {
+                    // Show User Modal
+                    document.getElementById('userLoginModal').classList.remove('hidden');
+                    document.getElementById('userNameInput').value = '';
+                    document.getElementById('userDeptInput').value = '';
+                    document.getElementById('userNameInput').focus();
+                }
+
+            } catch (e) {
+                alert("Login System Error: " + e.message);
+                console.error(e);
+            }
+        }
+
+        function submitAdminLogin() {
+            const password = document.getElementById('adminPasswordInput').value;
+            if (password !== "Ads3335@") {
+                alert("Incorrect Password!");
+                return;
+            }
+            currentUser = { name: 'Administrator', role: 'Admin', dept: 'IT' };
+            document.getElementById('adminLoginModal').classList.add('hidden');
+            finalizeLogin('Admin');
+        }
+
+        function submitUserLogin() {
+            const name = document.getElementById('userNameInput').value;
+            const dept = document.getElementById('userDeptInput').value;
+
+            if (!name.trim() || !dept.trim()) {
+                alert("Name and Department are required!");
+                return;
+            }
+            currentUser = { name: name, role: 'User', dept: dept };
+            document.getElementById('userLoginModal').classList.add('hidden');
+            finalizeLogin('User');
+        }
+
+        function finalizeLogin(role) {
+            const loginPage = document.getElementById('login-page');
+            const appLayout = document.getElementById('app-layout');
+
+            // Save session
+            localStorage.setItem('adspaas_user', JSON.stringify(currentUser));
+
+            // UI Updates based on Role
+            updateUIForRole();
+
+            // Setup Profile
+            document.getElementById('user-display-name').innerText = currentUser.name;
+            document.getElementById('user-department').innerText = currentUser.dept || 'Employee';
+            document.getElementById('user-avatar').innerHTML = `<div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-blue-500 to-purple-600 text-white font-bold">${currentUser.name.charAt(0)}</div>`;
+
+            // Switch Screens
+            loginPage.classList.add('hidden');
+            appLayout.classList.remove('hidden');
+            appLayout.classList.add('flex');
+
+            // Initialize Data
+            updateDashboard();
+            renderTickets();
+            renderStock();
+            initCharts();
+
+            // Redirect Normal User to Ticket Modal
+            if (role === 'User') {
+                showPage('tickets');
+                setTimeout(() => openTicketModal(), 500);
+            } else {
+                showPage('dashboard');
+            }
+
+            console.log(`Logged in as ${role}`);
+        }
+
+
+
+        function updateUIForRole() {
+            const navStock = document.getElementById('nav-stock')
+            const navReports = document.getElementById('nav-reports');
+            const navDashboard = document.getElementById('nav-dashboard');
+
+            if (currentUser.role === 'User') {
+                // HIDE Stock and Reports
+                navStock.classList.add('hidden');
+                navReports.classList.add('hidden');
+
+                // Keep Dashboard but maybe simpler? For now, let's keep it visible but they land on Tickets.
+                // User asked for "only ticket raise option", so maybe hide Dashboard too? 
+                // "Admin panel ok i need one more user Admin panel set" -> "normal user panel created only ticket raise option"
+                // Let's hide Dashboard nav for normal user to be safe and strictly follow "only ticket raise".
+                navDashboard.classList.add('hidden');
+
+            } else {
+                // SHOW All
+                navStock.classList.remove('hidden');
+                navReports.classList.remove('hidden');
+                navDashboard.classList.remove('hidden');
+            }
+        }
+
+        function logout() {
+            if (confirm("Are you sure you want to logout?")) {
+                localStorage.removeItem('adspaas_user');
+                location.reload();
+            }
+        }
+
+        // --- Navigation ---
+        function showPage(pageId) {
+            // Hide all pages
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            // Deactivate all nav links
+            document.querySelectorAll('.sidebar-link').forEach(l => {
+                l.classList.remove('active');
+                l.classList.remove('bg-white/10');
+                l.classList.remove('text-white');
+                // l.querySelector('i').classList.remove('text-white'); // simplified
+            });
+
+            // Show target page
+            document.getElementById(pageId + '-page').classList.add('active');
+
+            // Activate target nav link
+            const navLink = document.getElementById('nav-' + pageId);
+            if (navLink) {
+                navLink.classList.add('text-white');
+            }
+
+            // Fix Chart Resize/Render when showing page
+            if (pageId === 'dashboard' || pageId === 'reports') {
+                setTimeout(() => {
+                    if (typeof updateCharts === 'function') updateCharts();
+                }, 50); // Small delay to ensure DOM is visible
+            }
+        }
+
+        // --- Dashboard Logic ---
+        function updateDashboard() {
+            // Filter Stats based on Role
+            let displayedStatsTickets = tickets;
+            if (currentUser && currentUser.role !== 'Admin') {
+                displayedStatsTickets = tickets.filter(t => t.by === currentUser.dept);
+            }
+
+            const total = displayedStatsTickets.length;
+            const open = displayedStatsTickets.filter(t => t.status === 'Open').length;
+            const resolved = displayedStatsTickets.filter(t => t.status === 'Resolved').length;
+            const closed = displayedStatsTickets.filter(t => t.status === 'Closed').length;
+
+            // Update main DASHBOARD stats
+            document.getElementById('stat-total').innerText = total;
+            document.getElementById('stat-open').innerText = open;
+            document.getElementById('stat-resolved').innerText = resolved;
+            document.getElementById('stat-closed').innerText = closed;
+
+            // Update TICKETS PAGE top stats
+            document.getElementById('bar-total').innerText = total;
+            document.getElementById('bar-open').innerText = open;
+            document.getElementById('bar-resolved').innerText = resolved;
+            document.getElementById('bar-closed').innerText = closed;
+
+            // Update Date
+            const dateOptions = { weekday: 'long', year: 'numeric', month: 'short', day: 'numeric' };
+            const today = new Date();
+            if (document.getElementById('current-date')) {
+                document.getElementById('current-date').innerText = today.toLocaleDateString('en-US', dateOptions);
+            }
+
+            // Update Charts Robustly
+            if (typeof updateCharts === 'function') {
+                updateCharts();
+            }
+        }
+
+        // --- Ticket Logic ---
+        function renderTickets() {
+            const list = document.getElementById('tickets-list');
+            list.innerHTML = '';
+
+            // Filter Tickets based on Role
+            let displayedTickets = tickets;
+            if (currentUser && currentUser.role !== 'Admin') {
+                // Normal users only see tickets raised by their Dept
+                displayedTickets = tickets.filter(t => t.by === currentUser.dept);
+            }
+
+            if (displayedTickets.length === 0) {
+                document.getElementById('no-tickets').classList.remove('hidden');
+            } else {
+                document.getElementById('no-tickets').classList.add('hidden');
+            }
+
+            displayedTickets.forEach(ticket => {
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-gray-50 transition border-b border-gray-100 last:border-0 group';
+
+                let statusColor = 'bg-gray-100 text-gray-800';
+                if (ticket.status === 'Open') statusColor = 'bg-yellow-100 text-yellow-800 border border-yellow-200';
+                if (ticket.status === 'Resolved') statusColor = 'bg-purple-100 text-purple-800 border border-purple-200';
+                if (ticket.status === 'Closed') statusColor = 'bg-green-100 text-green-800 border border-green-200';
+
+                let priorityColor = 'text-gray-600';
+                if (ticket.priority === 'High') priorityColor = 'text-red-500 font-bold';
+                if (ticket.priority === 'Critical') priorityColor = 'text-red-700 font-extrabold';
+
+                // Admin Actions vs User Actions
+                let actions = `
+                    <div class="flex space-x-2 opacity-0 group-hover:opacity-100 transition duration-200">
+                         <button onclick="viewTicket(${ticket.id})" class="text-xs bg-blue-50 text-blue-600 px-3 py-1.5 rounded-lg border border-blue-200 hover:bg-blue-100 font-medium shadow-sm transition" title="View Details"><i class="fas fa-eye"></i></button>
+                `;
+
+                if (currentUser.role === 'Admin' || currentUser.dept === 'IT') {
+                    // Modern action buttons
+                    actions += `
+                            ${ticket.status === 'Open' ? `<button onclick="updateTicketStatus(${ticket.id}, 'Resolved')" class="text-xs bg-purple-50 text-purple-600 px-3 py-1.5 rounded-lg border border-purple-200 hover:bg-purple-100 font-medium shadow-sm transition">Resolve</button>` : ''}
+                            ${ticket.status !== 'Closed' ? `<button onclick="updateTicketStatus(${ticket.id}, 'Closed')" class="text-xs bg-gray-50 text-gray-600 px-3 py-1.5 rounded-lg border border-gray-200 hover:bg-gray-100 font-medium shadow-sm transition">Close</button>` : ''}
+                            <button onclick="deleteTicket(${ticket.id})" class="text-xs bg-red-50 text-red-600 px-3 py-1.5 rounded-lg border border-red-200 hover:bg-red-100 font-medium shadow-sm transition" title="Delete Ticket"><i class="fas fa-trash"></i></button>
+                    `;
+                    if (ticket.status === 'Closed') {
+                        actions += `<span class="ml-2 text-xs text-green-600 font-bold flex items-center px-2 py-1"><i class="fas fa-check-circle mr-1"></i> Done</span>`;
+                    }
+                } else {
+                    actions += `<span class="text-xs text-gray-400 italic">View Only</span>`;
+                }
+
+                actions += `</div>`; // Close flex container
+
+                let resolutionHtml = ticket.resolution ? `<div class="mt-2 text-xs text-green-600 bg-green-50 p-2 rounded border border-green-100"><i class="fas fa-check mr-1"></i> <span class="font-bold">Resolution:</span> ${ticket.resolution}</div>` : '';
+
+                tr.innerHTML = `
+                    <td class="p-5"><span class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${statusColor}">${ticket.status}</span></td>
+                    <td class="p-5">
+                        <div class="font-bold text-gray-800 text-sm mb-1">${ticket.title}</div>
+                        <div class="text-xs text-gray-500 truncate max-w-xs">${ticket.description}</div>
+                        ${resolutionHtml}
+                    </td>
+                    <td class="p-5 text-sm font-medium text-gray-600">${ticket.by} <br> <span class="text-[10px] text-gray-400">${ticket.raiser || ''}</span></td>
+                    <td class="p-5 text-xs text-gray-500 font-mono">${ticket.date}</td>
+                    <td class="p-5 text-xs uppercase tracking-wide ${priorityColor}">${ticket.priority}</td>
+                    <td class="p-5">${actions}</td>
+                `;
+                list.appendChild(tr);
+            });
+            updateDashboard(); // Sync stats
+        }
+
+        function saveTicket(e) {
+            e.preventDefault();
+            const form = e.target;
+            const newTicket = {
+                id: Date.now(), // simple ID
+                title: form.title.value,
+                description: form.description.value,
+                priority: form.priority.value,
+                status: 'Open',
+                by: form.department.value, // Use selected Dept
+                raiser: form.raiserName.value, // New Field
+                date: new Date().toISOString().split('T')[0]
+            };
+            tickets.unshift(newTicket); // Add to top
+            localStorage.setItem('adspaas_tickets', JSON.stringify(tickets)); // PERSIST
+            renderTickets();
+            updateDashboard(); // Ensure dashboard reflects new ticket
+            closeModal('ticketModal');
+            form.reset();
+            alert("Ticket Raised Successfully!");
+            // Optional: Auto switch to tickets page to see it
+            // showPage('tickets');
+        }
+
+        function updateTicketStatus(id, status) {
+            const t = tickets.find(x => x.id === id);
+            if (t) {
+                const now = new Date().toLocaleString('en-US', { hour: 'numeric', minute: 'numeric', hour12: true, month: 'short', day: 'numeric' });
+
+                if (status === 'Resolved') {
+                    t.attendedDate = now;
+                }
+
+                if (status === 'Closed') {
+                    // Require Reason for IT Members
+                    const reason = prompt("Please provide a reason/resolution for closing this ticket:");
+                    if (!reason || reason.trim() === "") {
+                        alert("Closure reason is mandatory.");
+                        return; // Cancel status change
+                    }
+                    t.resolution = reason;
+                    t.closedDate = now;
+                }
+
+                t.status = status;
+                localStorage.setItem('adspaas_tickets', JSON.stringify(tickets)); // PERSIST
+                renderTickets();
+                updateDashboard();
+            }
+        }
+
+        function deleteTicket(id) {
+            if (confirm("Are you sure you want to permanently delete this ticket?")) {
+                tickets = tickets.filter(t => t.id !== id);
+                localStorage.setItem('adspaas_tickets', JSON.stringify(tickets)); // PERSIST
+                renderTickets();
+                updateDashboard();
+            }
+        }
+
+        // --- Stock Logic ---
+        function renderStock() {
+            const grid = document.getElementById('stock-grid');
+            grid.innerHTML = '';
+
+            stock.forEach(item => {
+                const el = document.createElement('div');
+                el.className = 'bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex flex-col items-center text-center hover:shadow-md transition relative group';
+                el.innerHTML = `
+                    <div class="w-12 h-12 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center mb-4 border border-blue-100">
+                        <i class="fas fa-microchip"></i>
+                    </div>
+                    <h4 class="font-bold text-gray-800 text-lg mb-1">${item.name}</h4>
+                    <p class="text-xs text-gray-500 font-medium bg-gray-100 px-2 py-1 rounded mb-2 w-full truncate"><i class="fas fa-building mr-1"></i> ${item.vendor || 'N/A'}</p>
+                    <p class="text-xs text-gray-400 font-medium mb-1"><i class="far fa-calendar-alt mr-1"></i> ${item.purchaseDate || 'N/A'}</p>
+                    <p class="text-4xl font-bold text-blue-600 mt-1 tracking-tight">${item.quantity}</p>
+                    <p class="text-xs text-gray-400 mt-1 uppercase tracking-wider font-semibold">Available Units</p>
+                    <button onclick="deleteStock(${item.id})" class="absolute top-3 right-3 text-red-300 hover:text-red-500 opacity-0 group-hover:opacity-100 transition p-2"><i class="fas fa-trash"></i></button>
+                `;
+                grid.appendChild(el);
+            });
+        }
+
+        function saveStock(e) {
+            e.preventDefault();
+            const form = e.target;
+            const newItem = {
+                id: Date.now(),
+                name: form.name.value,
+                vendor: form.vendor.value,
+                quantity: parseInt(form.quantity.value),
+                purchaseDate: form.purchaseDate.value // Capture Date
+            };
+            stock.push(newItem);
+            localStorage.setItem('adspaas_stock', JSON.stringify(stock)); // PERSIST
+            renderStock();
+            closeModal('stockModal');
+            form.reset();
+        }
+
+        function deleteStock(id) {
+            if (confirm('Remove this item?')) {
+                stock = stock.filter(x => x.id !== id);
+                localStorage.setItem('adspaas_stock', JSON.stringify(stock)); // PERSIST
+                renderStock();
+            }
+        }
+
+        // --- Google Login Mock ---
+        function handleGoogleLogin() {
+            // Mock Google Login Flow
+            const mockGoogleUser = {
+                name: "Google User",
+                email: "user@gmail.com",
+                picture: "https://www.svgrepo.com/show/475656/google-color.svg"
+            };
+
+            currentUser = { name: mockGoogleUser.name, role: 'User', dept: 'External' };
+
+            const loginPage = document.getElementById('login-page');
+            const appLayout = document.getElementById('app-layout');
+
+            loginPage.style.display = 'none';
+            appLayout.classList.remove('hidden');
+            appLayout.classList.add('flex');
+
+            document.getElementById('user-display-name').innerText = currentUser.name;
+            document.getElementById('user-department').innerText = "Google Account";
+            document.getElementById('user-avatar').innerHTML = `<img src="${mockGoogleUser.picture}" class="w-full h-full rounded-full">`;
+
+            updateDashboard();
+            renderTickets();
+            renderStock();
+
+            // Show welcome message
+            alert(`Welcome, ${mockGoogleUser.email}! You are logged in via Google.`);
+        }
+
+        // --- Excel Export with Advanced Logic ---
+        function exportToExcel(type) {
+            let data = [];
+            let fileName = '';
+
+            if (type === 'tickets') {
+                const reportType = document.getElementById('report-type').value;
+                const startDate = document.getElementById('report-start-date').value;
+                const endDate = document.getElementById('report-end-date').value;
+                const reportDateStr = startDate && endDate ? `${startDate}_to_${endDate}` : new Date().toISOString().split('T')[0];
+
+                // Simulate filtering based on selection
+                // In a real app, this would query the backend with these params
+                let filteredTickets = [...tickets];
+
+                // Add dummy data to simulate volume for reports
+                if (reportType === 'daily') {
+                    fileName = `Ticket_Report_Daily_${reportDateStr}.xlsx`;
+                    // Generate hourly breakdown mock data
+                    data = filteredTickets.map(t => ({ ...t, time_slot: '10:00 AM - 11:00 AM' }));
+                } else if (reportType === 'monthly') {
+                    fileName = `Ticket_Report_Monthly_${reportDateStr.substring(0, 7)}.xlsx`;
+                    data = filteredTickets;
+                } else {
+                    fileName = `Ticket_Report_Yearly_${reportDateStr.substring(0, 4)}.xlsx`;
+                    data = filteredTickets;
+                }
+            } else {
+                data = stock;
+                fileName = 'ADSPAAS_Stock_Report.xlsx';
+            }
+
+            const ws = XLSX.utils.json_to_sheet(data);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Report");
+            XLSX.writeFile(wb, fileName);
+        }
+
+        // --- Modal Utils ---
+        function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+        function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+        // --- Ticket Modal Logic ---
+        function openTicketModal() {
+            const modal = document.getElementById('ticketModal');
+            if (!modal) return;
+
+            // Auto-fill Logic
+            const deptInput = modal.querySelector('input[name="department"]');
+            const nameInput = modal.querySelector('input[name="raiserName"]');
+
+            if (currentUser) {
+                if (deptInput) {
+                    deptInput.value = currentUser.dept;
+                    // Make Read-Only for Normal Users to ensure consistency
+                    if (currentUser.role === 'User') {
+                        deptInput.readOnly = true;
+                        deptInput.classList.add('bg-gray-100', 'cursor-not-allowed');
+                    } else {
+                        deptInput.readOnly = false;
+                        deptInput.classList.remove('bg-gray-100', 'cursor-not-allowed');
+                    }
+                }
+                if (nameInput) {
+                    nameInput.value = currentUser.name;
+                    // Optional: Make name read-only too? User might want to edit it.
+                    // Let's keep name editable but pre-filled.
+                }
+            }
+
+            openModal('ticketModal');
+        }
+
+        // --- Chart Logic (Refined & Robust) ---
+        function initCharts() {
+            // Helper to safely destroy and create charts
+            const createChart = (canvasId, type, data, options) => {
+                const ctx = document.getElementById(canvasId);
+                if (!ctx) return null;
+
+                // Destroy existing chart instance if it exists
+                const existingChart = Chart.getChart(ctx);
+                if (existingChart) existingChart.destroy();
+
+                return new Chart(ctx, { type, data, options });
+            };
+
+            // Options Shared
+            const commonOptions = {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, grid: { color: 'rgba(255, 255, 255, 0.1)' }, ticks: { color: 'rgba(255, 255, 255, 0.7)' } },
+                    x: { grid: { display: false }, ticks: { color: 'rgba(255, 255, 255, 0.7)' } }
+                }
+            };
+
+            const doughnutOptions = {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { position: 'bottom', labels: { color: 'white' } } },
+                borderWidth: 0
+            };
+
+            // Dashboard Charts
+            window.myDeptChart = createChart('deptChart', 'bar', getDeptChartData(), commonOptions);
+            window.myStatusChart = createChart('statusChart', 'doughnut', getStatusChartData(), doughnutOptions);
+
+            // Reports Charts
+            window.myReportDeptChart = createChart('reportDeptChart', 'bar', getDeptChartData(), commonOptions);
+            window.myReportStatusChart = createChart('reportStatusChart', 'doughnut', getStatusChartData(), doughnutOptions);
+        }
+
+        function updateCharts() {
+            // Self-Healing: If charts don't exist, try to initialize them
+            if (!window.myDeptChart || !window.myStatusChart) {
+                console.log("Charts missing, attempting initialization...");
+                initCharts();
+                return;
+            }
+
+            const updateIfExists = (chartInstance, data) => {
+                if (chartInstance) {
+                    chartInstance.data = data;
+                    chartInstance.update();
+                }
+            };
+
+            // Update All Charts
+            updateIfExists(window.myDeptChart, getDeptChartData());
+            updateIfExists(window.myStatusChart, getStatusChartData());
+            updateIfExists(window.myReportDeptChart, getDeptChartData());
+            updateIfExists(window.myReportStatusChart, getStatusChartData());
+        }
+
+        function getDeptChartData() {
+            let dataTickets = tickets;
+            if (currentUser && currentUser.role !== 'Admin') {
+                dataTickets = tickets.filter(t => t.by === currentUser.dept);
+            }
+
+            const deptCounts = {};
+            dataTickets.forEach(t => {
+                deptCounts[t.by] = (deptCounts[t.by] || 0) + 1;
+            });
+
+            return {
+                labels: Object.keys(deptCounts),
+                datasets: [{
+                    label: 'Tickets',
+                    data: Object.values(deptCounts),
+                    backgroundColor: 'rgba(59, 130, 246, 0.6)',
+                    borderColor: 'rgba(59, 130, 246, 1)',
+                    borderWidth: 1,
+                    borderRadius: 4
+                }]
+            };
+        }
+
+        function getStatusChartData() {
+            let dataTickets = tickets;
+            if (currentUser && currentUser.role !== 'Admin') {
+                dataTickets = tickets.filter(t => t.by === currentUser.dept);
+            }
+
+            const open = dataTickets.filter(t => t.status === 'Open').length;
+            const resolved = dataTickets.filter(t => t.status === 'Resolved').length;
+            const closed = dataTickets.filter(t => t.status === 'Closed').length;
+
+            return {
+                labels: ['Open', 'Resolved', 'Closed'],
+                datasets: [{
+                    data: [open, resolved, closed],
+                    backgroundColor: [
+                        'rgba(250, 204, 21, 0.8)', // Yellow
+                        'rgba(168, 85, 247, 0.8)', // Purple
+                        'rgba(34, 197, 94, 0.8)'   // Green
+                    ],
+                    borderWidth: 0
+                }]
+            };
+        }
+
+        function viewTicket(id) {
+            const ticket = tickets.find(t => t.id === id);
+            if (!ticket) return;
+
+            const content = document.getElementById('viewTicketContent');
+
+            let statusBadge = 'bg-gray-100 text-gray-800';
+            if (ticket.status === 'Open') statusBadge = 'bg-yellow-100 text-yellow-800';
+            if (ticket.status === 'Resolved') statusBadge = 'bg-purple-100 text-purple-800';
+            if (ticket.status === 'Closed') statusBadge = 'bg-green-100 text-green-800';
+
+            content.innerHTML = `
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <p class="text-xs font-bold text-gray-400 uppercase tracking-widest">Ticket ID</p>
+                        <p class="font-mono text-gray-800 font-bold">#${ticket.id}</p>
+                    </div>
+                    <div>
+                        <p class="text-xs font-bold text-gray-400 uppercase tracking-widest text-blue-600">Ticket Raised Time</p>
+                        <p class="text-gray-800">${ticket.date}</p>
+                    </div>
+                    ${ticket.attendedDate ? `
+                    <div>
+                        <p class="text-xs font-bold text-gray-400 uppercase tracking-widest text-purple-600">Attended Time</p>
+                        <p class="text-gray-800 text-sm font-medium">${ticket.attendedDate}</p>
+                    </div>` : ''}
+                    ${ticket.closedDate ? `
+                    <div>
+                        <p class="text-xs font-bold text-gray-400 uppercase tracking-widest text-green-700">Ticket End Time</p>
+                        <p class="text-gray-800 text-sm font-medium">${ticket.closedDate}</p>
+                    </div>` : ''}
+                </div>
+                <div>
+                     <p class="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">Issue</p>
+                     <h4 class="text-lg font-bold text-gray-900">${ticket.title}</h4>
+                </div>
+                <div class="bg-gray-50 p-4 rounded-lg border border-gray-100">
+                    <p class="text-sm text-gray-600 leading-relaxed">${ticket.description}</p>
+                </div>
+                 <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <p class="text-xs font-bold text-gray-400 uppercase tracking-widest">Raised By</p>
+                        <p class="font-medium text-gray-800">${ticket.raiser || 'Unknown'}</p>
+                        <p class="text-xs text-gray-500">${ticket.by}</p>
+                    </div>
+                    <div>
+                        <p class="text-xs font-bold text-gray-400 uppercase tracking-widest">Status</p>
+                        <span class="inline-block px-2.5 py-1 rounded-full text-xs font-bold uppercase mt-1 ${statusBadge}">${ticket.status}</span>
+                    </div>
+                </div>
+                ${ticket.resolution ? `
+                <div class="mt-4 bg-green-50 p-4 rounded-lg border border-green-200">
+                    <p class="text-xs font-bold text-green-700 uppercase tracking-widest mb-1"><i class="fas fa-check-circle mr-1"></i> Resolution</p>
+                    <p class="text-sm text-green-800">${ticket.resolution}</p>
+                </div>` : ''}
+            `;
+
+
+            // Show Delete Button if Admin
+            const deleteBtn = document.getElementById('modalDeleteBtn');
+            if (currentUser.role === 'Admin' || currentUser.dept === 'IT') {
+                deleteBtn.classList.remove('hidden');
+                deleteBtn.onclick = function () {
+                    if (confirm("Permanently delete this ticket?")) {
+                        deleteTicket(id);
+                        closeModal('viewTicketModal');
+                    }
+                };
+            } else {
+                deleteBtn.classList.add('hidden');
+            }
+
+            openModal('viewTicketModal');
+        }
+
+    </script>
+</body>
+
+</html>
